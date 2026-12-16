@@ -73,3 +73,10 @@ algoritmo de detección de caídas. Suscríbete a `readings`, inicia con
 `startListening()` y cancela con `stopListening()` cuando ya no se necesiten
 lecturas. El datasource recibe el stream de sensores como dependencia
 reemplazable, sin depender de una fuente simulada.
+
+## Inicio y roles locales
+
+La pantalla de inicio permite navegar con `Navigator.push` a los paneles de
+andinista y rescatista. Ambos roles son locales; sus tarjetas son únicamente
+preparación visual y no activan GPS, acelerómetro, mapas, clima, chat ni
+servicios remotos.
