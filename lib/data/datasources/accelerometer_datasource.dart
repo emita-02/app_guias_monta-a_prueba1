@@ -32,7 +32,12 @@ class AccelerometerDatasource {
     var completed = false;
     subscription = eventStream.listen(
       (event) => _readings.add(
-        AccelerometerReading(x: event.x, y: event.y, z: event.z),
+        AccelerometerReading(
+          x: event.x,
+          y: event.y,
+          z: event.z,
+          timestamp: event.timestamp,
+        ),
       ),
       onError: (Object error, StackTrace stackTrace) {
         _readings.addError(error, stackTrace);

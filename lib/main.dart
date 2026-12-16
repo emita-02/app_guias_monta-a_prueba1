@@ -10,7 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  var supabaseInitialized = false;
+  SupabaseDatasource? supabaseDatasource;
   if (!SupabaseConfig.isConfigured) {
     debugPrint(
       'Supabase no está configurado. Define SUPABASE_URL y '
@@ -24,23 +24,25 @@ Future<void> main() async {
         // ignore: deprecated_member_use
         anonKey: SupabaseConfig.publishableKey,
       );
-      supabaseInitialized = true;
+      supabaseDatasource = SupabaseDatasource(Supabase.instance.client);
     } catch (error, stackTrace) {
       debugPrint('No se pudo inicializar Supabase: $error');
       debugPrintStack(stackTrace: stackTrace);
     }
   }
 
-  runApp(const MyApp());
+  runApp(MyApp(supabaseDatasource: supabaseDatasource));
 
-  if (supabaseInitialized) {
-    unawaited(_checkSupabaseConnection());
+  if (supabaseDatasource != null) {
+    unawaited(_checkSupabaseConnection(supabaseDatasource));
   }
 }
 
-Future<void> _checkSupabaseConnection() async {
+Future<void> _checkSupabaseConnection(
+  SupabaseDatasource supabaseDatasource,
+) async {
   try {
-    await SupabaseDatasource(Supabase.instance.client).checkConnection();
+    await supabaseDatasource.checkConnection();
     debugPrint('Conexión con Supabase verificada mediante la tabla locations.');
   } catch (error, stackTrace) {
     debugPrint('No se pudo verificar la conexión con Supabase: $error');
@@ -49,7 +51,9 @@ Future<void> _checkSupabaseConnection() async {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.supabaseDatasource});
+
+  final SupabaseDatasource? supabaseDatasource;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +61,7 @@ class MyApp extends StatelessWidget {
       title: 'Rescate Montaña',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const HomePage(),
+      home: HomePage(supabaseDatasource: supabaseDatasource),
     );
   }
 }

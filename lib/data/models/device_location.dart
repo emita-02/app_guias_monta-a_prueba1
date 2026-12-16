@@ -7,5 +7,5 @@ class DeviceLocation {
 
   final double latitude;
   final double longitude;
-  final double accuracyMeters;
+  final double? accuracyMeters;
 }

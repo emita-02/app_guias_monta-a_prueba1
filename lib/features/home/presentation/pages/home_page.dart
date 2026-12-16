@@ -1,22 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rescate_montana/core/theme/app_theme.dart';
+import 'package:rescate_montana/data/datasources/supabase_datasource.dart';
 import 'package:rescate_montana/features/hiker/presentation/pages/hiker_home_page.dart';
 import 'package:rescate_montana/features/rescuer/presentation/pages/rescuer_home_page.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, this.supabaseDatasource});
+
+  final SupabaseDatasource? supabaseDatasource;
 
   void _openHiker(BuildContext context) {
     Navigator.push<void>(
       context,
-      MaterialPageRoute<void>(builder: (_) => const HikerHomePage()),
+      MaterialPageRoute<void>(
+        builder: (_) => HikerHomePage(supabaseDatasource: supabaseDatasource),
+      ),
     );
   }
 
   void _openRescuer(BuildContext context) {
     Navigator.push<void>(
       context,
-      MaterialPageRoute<void>(builder: (_) => const RescuerHomePage()),
+      MaterialPageRoute<void>(
+        builder: (_) => RescuerHomePage(supabaseDatasource: supabaseDatasource),
+      ),
     );
   }
 

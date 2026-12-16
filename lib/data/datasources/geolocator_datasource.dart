@@ -115,16 +115,26 @@ sealed class LocationAccessException implements Exception {
 
 final class LocationServicesDisabledException extends LocationAccessException {
   const LocationServicesDisabledException()
-    : super('Location services are disabled on this device.');
+    : super(
+        'Activa los servicios de ubicación para compartir tu posición con el '
+        'rescatista cada 15 segundos.',
+      );
 }
 
 final class LocationPermissionDeniedException extends LocationAccessException {
   const LocationPermissionDeniedException()
-    : super('Location permission was denied.');
+    : super(
+        'Se necesita permiso de ubicación para compartir tu posición con el '
+        'rescatista cada 15 segundos. Puedes volver a intentarlo.',
+      );
 }
 
 final class LocationPermissionDeniedForeverException
     extends LocationAccessException {
   const LocationPermissionDeniedForeverException()
-    : super('Location permission is permanently denied; enable it in settings.');
+    : super(
+        'Se necesita permiso de ubicación para compartir tu posición con el '
+        'rescatista cada 15 segundos. Habilítalo en los ajustes de la '
+        'aplicación y vuelve a intentarlo.',
+      );
 }

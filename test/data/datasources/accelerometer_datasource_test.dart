@@ -7,7 +7,12 @@ import 'package:sensors_plus/sensors_plus.dart';
 
 void main() {
   test('preserves all axes and calculates magnitude including gravity', () {
-    final reading = AccelerometerReading(x: 0, y: 0, z: 9.81);
+    final reading = AccelerometerReading(
+      x: 0,
+      y: 0,
+      z: 9.81,
+      timestamp: DateTime.utc(2026),
+    );
 
     expect(reading.x, 0);
     expect(reading.y, 0);

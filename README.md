@@ -53,12 +53,13 @@ públicos de OpenStreetMap y su atribución. El `userAgentPackageName`
 
 ## Acceso al GPS
 
-`GeolocatorDatasource` solicita permiso al usarse, entrega latitud, longitud y
-precisión, y ofrece un stream de actualizaciones cancelable. Para dejar de
-recibir actualizaciones (por ejemplo, al salir del rol de andinista), suscríbete
-a `locationUpdates`, llama a `startLocationUpdates()` y luego a
-`stopLocationUpdates()` al terminar; no se solicita acceso en segundo plano.
-Android ya declara los permisos de ubicación precisa y aproximada requeridos.
+Con Supabase configurado, al entrar al rol de andinista,
+`GeolocatorDatasource` solicita permiso y obtiene una posición GPS real. La
+aplicación la guarda cada 15 segundos
+mientras el rol permanece en primer plano; al salir, detiene el temporizador,
+el sensor y las suscripciones. No se solicita acceso en segundo plano. Si se
+deniega el permiso, la pantalla explica por qué se necesita y permanece
+abierta. Android ya declara los permisos de ubicación precisa y aproximada.
 Las pruebas del datasource usan una plataforma simulada:
 
 ```shell
@@ -67,16 +68,52 @@ flutter test test/data/datasources/geolocator_datasource_test.dart
 
 ## Acelerómetro
 
-`AccelerometerDatasource` expone las lecturas X/Y/Z y su magnitud en m/s². La
-magnitud incluye la gravedad que reporta el acelerómetro; no aplica un
-algoritmo de detección de caídas. Suscríbete a `readings`, inicia con
-`startListening()` y cancela con `stopListening()` cuando ya no se necesiten
-lecturas. El datasource recibe el stream de sensores como dependencia
-reemplazable, sin depender de una fuente simulada.
+`AccelerometerDatasource` expone X/Y/Z y magnitud en m/s². En el rol
+andinista, la aplicación muestra la lectura actual y etiqueta su origen como
+real o simulado. La detección real utiliza caída libre por debajo de 2 m/s²
+durante al menos 300 ms, seguida de impacto de 20 m/s² o más dentro de 2 s. La
+cuenta de 20 segundos permite confirmar «Estoy bien» antes de publicar la
+alerta. «Simular caída» inyecta lecturas del sensor y conserva la posición del
+GPS real; no simula coordenadas.
 
-## Inicio y roles locales
+## Operaciones de rescate
 
-La pantalla de inicio permite navegar con `Navigator.push` a los paneles de
-andinista y rescatista. Ambos roles son locales; sus tarjetas son únicamente
-preparación visual y no activan GPS, acelerómetro, mapas, clima, chat ni
-servicios remotos.
+Los roles son locales y no requieren Supabase Auth ni códigos para vincular
+dispositivos. Al abrir cada rol, los clientes escuchan los datos compartidos en
+las tablas existentes `locations`, `fall_events` y `messages`; por ello, esta
+configuración anónima representa un canal global compartido y no distingue
+entre varios andinistas. Las políticas RLS deben permitir las operaciones
+`SELECT` e `INSERT` con el rol `anon`, y Realtime debe estar habilitado para
+esas tablas.
+
+La migración aditiva
+[`20261216200000_add_session_id_to_rescue_tables.sql`](supabase/migrations/20261216200000_add_session_id_to_rescue_tables.sql)
+se conserva, pero esta implementación ya no usa la columna `session_id` y no
+requiere aplicar esa migración.
+
+Inicia la aplicación con la URL y la clave publicable del proyecto:
+
+```shell
+flutter run --dart-define=SUPABASE_URL=https://tu-proyecto.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=tu-clave-publicable
+```
+
+Al abrir el panel del rescatista, el mapa sigue la última posición recibida en
+tiempo real. El clima usa esa posición al abrir el panel y se puede actualizar
+manualmente. Las alertas de caída y mensajes del sistema se publican en las
+tablas existentes. El historial del chat se carga en orden cronológico y
+Realtime entrega los mensajes nuevos sin recargar la pantalla.
+
+**Límite de seguridad:** al no usar autenticación ni una vinculación de
+operación, los clientes anónimos con estas políticas comparten las ubicaciones,
+alertas y mensajes. RLS con acceso `anon` no proporciona aislamiento entre
+dispositivos; no uses datos sensibles en esta configuración de prueba.
+
+Para validar localmente:
+
+```shell
+flutter analyze
+flutter test
+```
+
+Los escenarios realizados y las comprobaciones que todavía requieren Supabase
+y dispositivos físicos se registran en [`VERIFICACIÓN.md`](VERIFICACIÓN.md).
